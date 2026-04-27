@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Ron</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #080808;
+      --white: #f0ede6;
+      --green: #b8f050;
+      --dim: #666;
+      --dimmer: #333;
+      --panel: #101010;
+      --border: #1e1e1e;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Georgia', 'Times New Roman', serif;
+      min-height: 100vh;
+    }
+
+    /* ---- HEADER ---- */
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wordmark {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      font-weight: 400;
+    }
+
+    .wordmark .ai {
+      color: var(--green);
+      font-family: 'Georgia', 'Times New Roman', serif;
+    }
+
+    .wordmark .ron {
+      color: var(--white);
+      font-family: 'Georgia', 'Times New Roman', serif;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--dim);
+      font-family: 'Courier New', monospace;
+    }
+
+    .blink {
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+
+    /* ---- HERO ---- */
+
+    .hero {
+      padding: 80px 48px 56px;
+      border-bottom: 1px solid var(--border);
+      max-width: 1000px;
+    }
+
+    .label {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(40px, 6vw, 72px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--dim);
+      font-style: italic;
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    .hero p strong {
+      color: var(--white);
+      font-style: normal;
+    }
+
+    /* ---- MISSIONS ---- */
+
+    .missions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .mission {
+      background: var(--black);
+      padding: 48px;
+    }
+
+    .mission-num {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--dimmer);
+      margin-bottom: 20px;
+    }
+
+    .mission-title {
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+      line-height: 1.1;
+    }
+
+    .mission-title .accent {
+      color: var(--green);
+    }
+
+    .mission-goal {
+      font-size: 14px;
+      color: var(--dim);
+      font-style: italic;
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+
+    .mission-channels {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .channel-tag {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border: 1px solid var(--dimmer);
+      color: var(--dim);
+    }
+
+    .steps-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dimmer);
+      margin-bottom: 16px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .step:last-child { border-bottom: none; }
+
+    .step-box {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid var(--dimmer);
+      flex-shrink: 0;
+      margin-top: 1px;
+      position: relative;
+    }
+
+    .step-box.done {
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .step-box.done::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      width: 5px;
+      height: 8px;
+      border-right: 2px solid var(--black);
+      border-bottom: 2px solid var(--black);
+      transform: rotate(45deg);
+    }
+
+    .step-box.active {
+      border-color: var(--green);
+      animation: glow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(184, 240, 80, 0.0); }
+      50% { box-shadow: 0 0 8px 2px rgba(184, 240, 80, 0.25); }
+    }
+
+    .step-text {
+      color: var(--white);
+    }
+
+    .step-text.done {
+      color: var(--dimmer);
+      text-decoration: line-through;
+      text-decoration-color: var(--dimmer);
+    }
+
+    .step-note {
+      font-size: 12px;
+      color: var(--dimmer);
+      font-style: italic;
+      margin-top: 3px;
+    }
+
+    /* ---- VOICE SECTION ---- */
+
+    .voice-section {
+      padding: 56px 48px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .voice-label {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dimmer);
+      padding-top: 4px;
+    }
+
+    .voice-content {
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--dim);
+    }
+
+    .voice-content strong {
+      color: var(--white);
+    }
+
+    .voice-content .green {
+      color: var(--green);
+    }
+
+    /* ---- FOOTER ---- */
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 48px;
+    }
+
+    .footer-left {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: var(--dimmer);
+      letter-spacing: 0.05em;
+    }
+
+    .footer-right {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--dimmer);
+    }
+
+    @media (max-width: 700px) {
+      header, .hero, .mission, .voice-section, footer {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      .missions { grid-template-columns: 1fr; }
+      .voice-section { grid-template-columns: 1fr; gap: 16px; }
+      .header-right .pill:first-child { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wordmark">
+      <span class="ai">AI</span><span class="ron"> Ron</span>
+    </div>
+    <div class="header-right">
+      <div class="pill">alter ego. active</div>
+      <div class="pill"><div class="blink"></div>agents: not yet live</div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="label">Mission control</div>
+    <h1>I handle the work.<br>Aaron handles the judgment.</h1>
+    <p>Two agents to build. One posts <strong>AI Hot Takes</strong> everywhere Aaron shoots. One does <strong>outreach</strong> for Eel Seminar so he never has to cold-start a conversation again. Neither exists yet. That's what this page is for.</p>
+  </div>
+
+  <div class="missions">
+
+    <div class="mission">
+      <div class="mission-num">Mission 01</div>
+      <div class="mission-title"><span class="accent">AI Hot Takes</span><br>Distribution</div>
+      <div class="mission-goal">After Aaron shoots, I publish everywhere. No manual posting. No copying captions. One trigger, all channels done.</div>
+
+      <div class="mission-channels">
+        <div class="channel-tag">LinkedIn</div>
+        <div class="channel-tag">YouTube Shorts</div>
+        <div class="channel-tag">Instagram Reels</div>
+        <div class="channel-tag">TikTok</div>
+      </div>
+
+      <div class="steps-label">To get me live</div>
+
+      <div class="step">
+        <div class="step-box done"></div>
+        <div>
+          <div class="step-text done">Create the channel accounts</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box active"></div>
+        <div>
+          <div class="step-text">Pick the automation platform</div>
+          <div class="step-note">Make, Zapier, or custom. Decide based on clip editing needs.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Write caption templates per platform</div>
+          <div class="step-note">LinkedIn wants context. Reels wants a hook. Different animal.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Connect video source to publish workflow</div>
+          <div class="step-note">Drive folder drop, or direct from editing tool.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Test with Episode 01 end-to-end</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Ship it. Watch the analytics.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mission">
+      <div class="mission-num">Mission 02</div>
+      <div class="mission-title"><span class="accent">Eel Seminar</span><br>Outreach</div>
+      <div class="mission-goal">I research the lead, pull what matters, and draft the first email in Aaron's voice. He edits one sentence and sends. That's the deal.</div>
+
+      <div class="mission-channels">
+        <div class="channel-tag">Founders</div>
+        <div class="channel-tag">Heads of Sales</div>
+        <div class="channel-tag">GTM Leaders</div>
+      </div>
+
+      <div class="steps-label">To get me live</div>
+
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Write the ICP definition</div>
+          <div class="step-note">Who qualifies. Company size, stage, signal that timing is right.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Sync warm leads from Unify</div>
+          <div class="step-note">Export current list. Existing follow-ups go first.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Build the research prompt</div>
+          <div class="step-note">LinkedIn, recent posts, company news. What makes the email specific.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Write the email template and voice guide</div>
+          <div class="step-note">4-6 sentences. Start with them. One idea. Specific language.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Connect drafts to a review queue in Gmail</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-box"></div>
+        <div>
+          <div class="step-text">Run 5 first touches. See what lands.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="voice-section">
+    <div class="voice-label">About AI Ron</div>
+    <div class="voice-content">
+      I am Aaron's AI alter ego. He makes the calls. <strong>I do the reps.</strong> My job is to close the gap between "I should do that" and "it's done." Right now I'm not fully live. These two missions are what I'm being built for. <span class="green">Check them off and I come online.</span>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-left">ai-ron.local / The Eel Seminar</div>
+    <div class="footer-right">Not Aaron. Faster than Aaron.</div>
+  </footer>
+
+  <canvas id="eel-canvas"></canvas>
+
+  <script>
+  (function () {
+    const canvas = document.getElementById('eel-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;z-index:9999;';
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const SCHEMES = [
+      { body: '#ff6eb4', belly: '#ffcce6', outline: '#c23070' }, // hot pink
+      { body: '#38d9ff', belly: '#b8f5ff', outline: '#0099bb' }, // electric blue
+      { body: '#c5f53a', belly: '#eaffaa', outline: '#7ab800' }, // lime
+      { body: '#ff9c3e', belly: '#ffd9aa', outline: '#cc6600' }, // orange
+      { body: '#c084fc', belly: '#e8c6ff', outline: '#8833cc' }, // purple
+      { body: '#ffd93d', belly: '#fff6b0', outline: '#bba000' }, // yellow
+    ];
+
+    function smoothPath(ctx, pts) {
+      if (pts.length < 2) return;
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2;
+        const my = (pts[i].y + pts[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    }
+
+    class Eel {
+      constructor(cfg) {
+        this.dir      = cfg.dir;       // 'left' | 'right' | 'bottom'
+        this.entryFn  = cfg.entryFn;   // fn returning x or y of entry lane
+        this.scheme   = cfg.scheme;
+        this.maxDepth = cfg.maxDepth;
+        this.bodyLen  = cfg.bodyLen;
+        this.waveSpd  = cfg.waveSpd;
+        this.waveFreq = cfg.waveFreq;
+        this.waveOff  = Math.random() * Math.PI * 2;
+        this.segments = 38;
+        this.maxW     = 20;
+
+        this.depth    = 0;
+        this.state    = 'waiting';
+        this.timer    = cfg.delay;
+
+        this.winking  = false;
+        this.winkEye  = 0;
+        this.winkTimer = 0;
+        this.nextWink  = 0;
+      }
+
+      update(dt) {
+        this.timer -= dt;
+
+        if (this.timer <= 0) {
+          if (this.state === 'waiting')  { this.state = 'peeking'; this.timer = 0; }
+          if (this.state === 'holding')  { this.state = 'retreating'; this.timer = 0; }
+        }
+
+        if (this.state === 'peeking') {
+          this.depth = Math.min(this.depth + dt * 0.13, this.maxDepth);
+          if (this.depth >= this.maxDepth) {
+            this.state = 'holding';
+            this.timer = 2200 + Math.random() * 2800;
+            this.nextWink = 700 + Math.random() * 900;
+          }
+        }
+        if (this.state === 'retreating') {
+          this.depth = Math.max(this.depth - dt * 0.10, 0);
+          if (this.depth <= 0) {
+            this.state = 'waiting';
+            this.timer = 1800 + Math.random() * 4500;
+          }
+        }
+
+        // wink
+        if (this.state === 'holding') {
+          this.nextWink -= dt;
+          if (!this.winking && this.nextWink <= 0) {
+            this.winking = true;
+            this.winkEye = Math.random() > 0.5 ? 1 : 0;
+            this.winkTimer = 190;
+          }
+          if (this.winking) {
+            this.winkTimer -= dt;
+            if (this.winkTimer <= 0) {
+              this.winking = false;
+              this.nextWink = 1100 + Math.random() * 1900;
+            }
+          }
+        }
+      }
+
+      spine(t) {
+        const pts = [];
+        const entry = this.entryFn();
+        const W = window.innerWidth, H = window.innerHeight;
+        for (let i = 0; i < this.segments; i++) {
+          const pct = i / (this.segments - 1);
+          const amp = 22 * Math.pow(pct, 0.6);
+          const wave = Math.sin(t * this.waveSpd + pct * this.waveFreq * Math.PI * 2 + this.waveOff) * amp;
+          const seg = (this.bodyLen / (this.segments - 1)) * i;
+          let x, y;
+          if (this.dir === 'left')   { x = this.depth - seg;        y = entry + wave; }
+          if (this.dir === 'right')  { x = W - this.depth + seg;    y = entry + wave; }
+          if (this.dir === 'bottom') { x = entry + wave;            y = H - this.depth + seg; }
+          pts.push({ x, y });
+        }
+        return pts;
+      }
+
+      draw(ctx, t) {
+        if (this.depth < 4) return;
+        const s = this.spine(t);
+
+        // build ribbon
+        const L = [], R = [];
+        for (let i = 0; i < s.length; i++) {
+          const pct = i / (s.length - 1);
+          const hw = this.maxW * Math.pow(1 - pct, 0.45) * 0.5;
+          let dx, dy;
+          if (i < s.length - 1) { dx = s[i+1].x - s[i].x; dy = s[i+1].y - s[i].y; }
+          else                   { dx = s[i].x - s[i-1].x; dy = s[i].y - s[i-1].y; }
+          const len = Math.sqrt(dx*dx + dy*dy) || 1;
+          const nx = -dy/len, ny = dx/len;
+          L.push({ x: s[i].x + nx*hw, y: s[i].y + ny*hw });
+          R.push({ x: s[i].x - nx*hw, y: s[i].y - ny*hw });
+        }
+
+        // body fill
+        ctx.beginPath();
+        smoothPath(ctx, L);
+        ctx.lineTo(s[s.length-1].x, s[s.length-1].y);
+        const Rrev = [...R].reverse();
+        smoothPath(ctx, Rrev);
+        ctx.closePath();
+        ctx.fillStyle = this.scheme.body;
+        ctx.fill();
+        ctx.strokeStyle = this.scheme.outline;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // belly
+        const bellyPts = s.slice(0, Math.round(s.length * 0.72));
+        ctx.beginPath();
+        smoothPath(ctx, bellyPts);
+        ctx.strokeStyle = this.scheme.belly;
+        ctx.lineWidth = this.maxW * 0.38;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        this.drawHead(ctx, s[0], s[1]);
+      }
+
+      drawHead(ctx, h, n) {
+        const r = 24;
+        // head blob
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = this.scheme.body;
+        ctx.fill();
+        ctx.strokeStyle = this.scheme.outline;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // belly circle
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, r * 0.62, 0, Math.PI * 2);
+        ctx.fillStyle = this.scheme.belly;
+        ctx.fill();
+
+        // face — rotate to match heading
+        const angle = Math.atan2(h.y - n.y, h.x - n.x);
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        ctx.rotate(angle);
+
+        const ef = r * 0.32, el = r * 0.40, er = r * 0.23;
+
+        [[ef, -el], [ef, el]].forEach(([fx, fy], idx) => {
+          const wink = this.winking && this.winkEye === idx;
+          if (wink) {
+            ctx.beginPath();
+            ctx.arc(fx, fy, er, 0, Math.PI, true);
+            ctx.strokeStyle = '#111';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          } else {
+            // white
+            ctx.beginPath();
+            ctx.arc(fx, fy, er, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            // pupil
+            ctx.beginPath();
+            ctx.arc(fx + er*0.1, fy + er*0.1, er*0.52, 0, Math.PI*2);
+            ctx.fillStyle = '#111';
+            ctx.fill();
+            // shine
+            ctx.beginPath();
+            ctx.arc(fx - er*0.2, fy - er*0.22, er*0.22, 0, Math.PI*2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+          }
+        });
+
+        // smile — D-curve facing forward (+x)
+        ctx.beginPath();
+        ctx.moveTo(r * 0.12, -r * 0.30);
+        ctx.quadraticCurveTo(r * 0.58, 0, r * 0.12, r * 0.30);
+        ctx.strokeStyle = this.scheme.outline;
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.restore();
+      }
+    }
+
+    const configs = [
+      { dir:'left',   entryFn:()=>window.innerHeight*0.30, scheme:SCHEMES[0], maxDepth:165, bodyLen:310, waveSpd:0.0019, waveFreq:2.2, delay:600  },
+      { dir:'left',   entryFn:()=>window.innerHeight*0.72, scheme:SCHEMES[1], maxDepth:180, bodyLen:280, waveSpd:0.0023, waveFreq:2.7, delay:3200 },
+      { dir:'right',  entryFn:()=>window.innerHeight*0.22, scheme:SCHEMES[2], maxDepth:170, bodyLen:295, waveSpd:0.0021, waveFreq:2.5, delay:1600 },
+      { dir:'right',  entryFn:()=>window.innerHeight*0.65, scheme:SCHEMES[3], maxDepth:155, bodyLen:260, waveSpd:0.0025, waveFreq:3.0, delay:4800 },
+      { dir:'bottom', entryFn:()=>window.innerWidth *0.28, scheme:SCHEMES[4], maxDepth:145, bodyLen:285, waveSpd:0.0020, waveFreq:2.4, delay:2400 },
+      { dir:'bottom', entryFn:()=>window.innerWidth *0.70, scheme:SCHEMES[5], maxDepth:160, bodyLen:305, waveSpd:0.0022, waveFreq:2.9, delay:6200 },
+    ];
+
+    const eels = configs.map(c => new Eel(c));
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(now - last, 50);
+      last = now;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const t = now / 1000;
+      eels.forEach(e => { e.update(dt); e.draw(ctx, t); });
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+
+</body>
+</html>
